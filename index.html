@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love Challenge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;background:#0a0018;color:white;font-family:'Poppins',sans-serif;
+    overflow:hidden;
+}
+
+/* Container center */
+#centerBox{
+    text-align:center;
+    padding:20px;
+}
+
+/* Buttons */
+button{
+    padding:12px 24px;border:none;border-radius:12px;
+    background:#b34bff;color:white;font-size:18px;cursor:pointer;
+    margin:5px;
+}
+
+/* Hidden */
+.hidden{display:none;}
+
+/* GAME LAYOUT */
+.game{
+    width:100%;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+    text-align:center;
+    padding-top:70px;
+}
+
+/* =======================================
+   GAME 1 - CATCH HEART
+======================================= */
+#heart{
+    position:absolute;
+    font-size:10vw; /* responsive */
+    cursor:pointer;
+    transition:0.3s;
+}
+
+/* =======================================
+   GAME 2 - FALLING WORDS
+======================================= */
+#fallArea{
+    width:100%;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+}
+
+.fallingWord{
+    position:absolute;
+    font-size:6vw;  /* responsive */
+    color:#c77dff;
+    user-select:none;
+    cursor:pointer;
+    font-weight:600;
+}
+
+/* Caught text zoom */
+#caughtText{
+    position:absolute;
+    top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+    font-size:10vw;
+    font-weight:700;
+    color:#ffb3ff;
+    transition:0.5s ease;
+    text-shadow:0 0 20px #ff3bff;
+}
+
+/* =======================================
+   GAME 5 - MEMORY FLIP GAME
+======================================= */
+#memoryGrid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+    width:90%;
+    max-width:420px;
+    margin:auto;
+}
+
+.card{
+    width:100%;
+    padding-top:100%;
+    position:relative;
+    background:#330044;
+    border-radius:14px;
+    overflow:hidden;
+    cursor:pointer;
+}
+.cardInner{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    display:flex;justify-content:center;align-items:center;
+    font-size:8vw;
+    transition:0.4s;
+}
+
+/* =======================================
+   POPUP
+======================================= */
+#popup{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0.9);
+  background:#220033;
+  padding:25px;
+  border-radius:20px;
+  width:90%;
+  max-width:320px;
+  text-align:center;
+  box-shadow:0 0 20px rgba(255,0,255,0.5);
+  display:none;
+}
+#popup button{
+    width:48%;
+    font-size:17px;
+}
+
+/* No button runaway */
+#noBtn{position:relative;}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="centerBox">
+    <h1>💜 Special Monthversary Challenge 💜</h1>
+    <p>“Elshaaa~ ayo selesaikan 3 game sebelum masuk ke dunia spesial buatan Valdo🎮”</p>
+    <button id="start">Mulai</button>
+</div>
+
+<!-- ===================== GAME 1 ===================== -->
+<div id="game1" class="game hidden">
+    <h2>Game 1: Tangkap hati 💗</h2>
+    <p>Klik hatinya ayang!</p>
+    <div id="heart">💗</div>
+</div>
+
+<!-- ===================== GAME 2 ===================== -->
+<div id="game2" class="game hidden">
+    <h2 style="margin-top:-20px;">Game 2: Tangkap kata!</h2>
+    <p>Harus tangkap kalimat ini ya: <br><b>“Valdo sayang Elsha”</b></p>
+    <div id="fallArea"></div>
+    <div id="caughtText"></div>
+</div>
+
+<!-- ===================== GAME 3 (Memory) ===================== -->
+<div id="game3" class="game hidden">
+    <h2>Game 3: Memory Love Flip 💗</h2>
+    <p>Cocokkan semua pasangan love!</p>
+    <div id="memoryGrid"></div>
+</div>
+
+
+<!-- ===================== POPUP ===================== -->
+<div id="popup">
+  <h2>Kamu sayang aku nggak? 💗</h2>
+  <button id="yesBtn">Iya</button>
+  <button id="noBtn">Enggak</button>
+</div>
+
+<script>
+const start = document.getElementById('start');
+start.onclick = () => {
+    centerBox.classList.add('hidden');
+    startGame1();
+};
+
+/* ===================== GAME 1 ===================== */
+let moveInt;
+function startGame1(){
+    game1.classList.remove('hidden');
+    moveInt = setInterval(()=>{
+        heart.style.left = (Math.random()*80+5)+'%';
+        heart.style.top = (Math.random()*70+10)+'%';
+    }, 1100);
+}
+
+heart.onclick = () => {
+    clearInterval(moveInt);
+    showNicePopup("Yeayyy! Keren banget ayang akuu 💗✨", ()=> {
+        game1.classList.add('hidden');
+        startGame2();
+    });
+};
+
+/* Custom popup effect */
+function showNicePopup(text, callback){
+    const temp = document.createElement("div");
+    temp.style.position="fixed";
+    temp.style.top="50%";
+    temp.style.left="50%";
+    temp.style.transform="translate(-50%, -50%)";
+    temp.style.background="#330055";
+    temp.style.padding="20px";
+    temp.style.borderRadius="20px";
+    temp.style.color="white";
+    temp.style.fontSize="22px";
+    temp.style.textAlign="center";
+    temp.style.boxShadow="0 0 20px #ff3bff";
+    temp.innerHTML=text;
+    document.body.appendChild(temp);
+
+    setTimeout(()=>{
+        temp.style.transition="0.5s";
+        temp.style.transform="translate(-50%, -50%) scale(0)";
+    },500);
+
+    setTimeout(()=>{
+        temp.remove();
+        callback();
+    },1600);
+}
+
+/* ===================== GAME 2 ===================== */
+let fallInterval;
+const required = ["Valdo", "sayang", "Elsha"];
+let collected = [];
+
+function startGame2(){
+    game2.classList.remove('hidden');
+    fallWords();
+}
+
+function fallWords(){
+    fallInterval = setInterval(()=>{
+        const w = document.createElement("div");
+        w.className="fallingWord";
+
+        const pick = required[Math.floor(Math.random()*required.length)];
+        w.innerHTML = pick;
+
+        w.style.left = Math.random()*80 + "%";
+        w.style.top = "-10%";
+
+        fallArea.appendChild(w);
+
+        let fallSpeed = 1;
+        let fallAnim = setInterval(()=>{
+            w.style.top = (parseFloat(w.style.top)+fallSpeed)+"%";
+            if(parseFloat(w.style.top) > 110){
+                w.remove();
+                clearInterval(fallAnim);
+            }
+        },50);
+
+        w.onclick = ()=>{
+            if(!collected.includes(pick)){
+                collected.push(pick);
+            }
+            w.remove();
+
+            if(collected.length === 3){
+                finishGame2();
+            }
+        };
+
+    },600);
+}
+
+function finishGame2(){
+    clearInterval(fallInterval);
+
+    caughtText.innerHTML = "Valdo Sayang Elsha 💗";
+    caughtText.style.transform="translate(-50%, -50%) scale(1)";
+
+    setTimeout(()=>{
+        caughtText.style.transform="translate(-50%, -50%) scale(0)";
+        game2.classList.add('hidden');
+        startGame3();
+    },2000);
+}
+
+/* ===================== GAME 3 (Memory 6 kotak) ===================== */
+const icons = ["💜","💜","❤️","❤️","💗","💗"]; // 3 pasang = 6 kotak
+
+function startGame3(){
+    game3.classList.remove('hidden');
+    setupMemory();
+}
+
+function setupMemory(){
+    memoryGrid.innerHTML = ""; // reset
+    let arr = [...icons];
+    arr.sort(()=>Math.random()-0.5);
+
+    let first=null;
+    let lock=false;
+    let matched=0;
+
+    arr.forEach(icon=>{
+        let card = document.createElement("div");
+        card.className="card";
+        let inside = document.createElement("div");
+        inside.className="cardInner";
+        inside.innerHTML="❔";
+        inside.dataset.value = icon;
+        card.appendChild(inside);
+
+        card.onclick = ()=>{
+            if(lock) return;
+            if(inside.innerHTML !== "❔") return;
+
+            inside.innerHTML = icon;
+
+            if(!first){
+                first = inside;
+            } else {
+                if(first.dataset.value === inside.dataset.value){
+                    matched += 2;
+                    first = null;
+
+                    if(matched === arr.length){
+                        showPopup();
+                    }
+                } else {
+                    lock=true;
+                    setTimeout(()=>{
+                        first.innerHTML="❔";
+                        inside.innerHTML="❔";
+                        first=null;
+                        lock=false;
+                    },700);
+                }
+            }
+        };
+
+        memoryGrid.appendChild(card);
+    });
+}
+
+
+/* ===================== POPUP ===================== */
+function showPopup(){
+    popup.style.display="block";
+}
+
+yesBtn.onclick = ()=> {
+    window.location.href = "special.html"; // ganti dengan URL kejutan lo
+}
+
+
+noBtn.onmouseover = ()=>{
+    noBtn.style.transform = `translate(${Math.random()*80}px,${Math.random()*80}px)`;
+};
+</script>
+</body>
+</html>

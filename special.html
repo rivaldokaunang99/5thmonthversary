@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Monthversary 💜</title>
+
+  <style>
+    :root {
+      --purple:#7c3aed;
+      --pink:#f7c6e7;
+      --white:#fff;
+      font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      background:radial-gradient(circle at top left,#3b1560,#2b0b3a 60%,#6a2a8a);
+      color:var(--white);
+      line-height:1.5;
+      overflow-x:hidden;
+    }
+
+    canvas#shards{
+      position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;
+    }
+
+    .container{
+      width:90%;
+      max-width:900px;
+      margin:0 auto;
+      padding:40px 0;
+      opacity:0;
+      transition:opacity 0.5s;
+    }
+
+    header{text-align:center;margin-bottom:30px;}
+    header h1{font-size:32px;letter-spacing:1px;}
+    header p{color:var(--pink);font-weight:600;margin-top:8px;}
+    .btn{
+      background:var(--pink);color:#3b1458;
+      padding:10px 18px;border:none;border-radius:10px;
+      cursor:pointer;font-weight:700;transition:all .3s;margin-top:12px;
+    }
+    .btn:hover{transform:scale(1.05);}
+
+    /* Unique Gallery 6 boxes portrait */
+    .gallery6{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+      gap:15px;
+      margin-bottom:40px;
+    }
+    .gallery6 div{
+      background:#fff;
+      border-radius:15px;
+      overflow:hidden;
+      position:relative;
+      cursor:pointer;
+      transform:scale(0.9);
+      opacity:0;
+      transition:all 0.5s ease;
+      aspect-ratio:3/4; /* portrait */
+    }
+    .gallery6 div img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+    .gallery6 div.visible{
+      transform:scale(1);
+      opacity:1;
+    }
+    .gallery6 div:hover{
+      transform:scale(1.05);
+      box-shadow:0 6px 20px rgba(124,58,237,0.4);
+    }
+
+    /* Timeline portrait */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap:30px;
+      margin-bottom:40px;
+    }
+    .event {
+      background:rgba(255,255,255,0.05);
+      backdrop-filter:blur(8px);
+      padding:20px;
+      border-radius:18px;
+      box-shadow:0 4px 20px rgba(124,58,237,0.25);
+      opacity:0;
+      transform:translateY(20px);
+      transition: all 0.6s ease;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    .event.visible{opacity:1; transform:translateY(0);}
+    .event h3{color:var(--pink); margin-bottom:6px;text-align:center;}
+    .event p{margin-bottom:12px;text-align:center;}
+    .event img{width:100%; border-radius:12px; object-fit:cover; aspect-ratio:3/4; max-width:400px;}
+
+    footer{text-align:center;margin-top:20px;font-size:13px;opacity:0.7;}
+
+    /* popup */
+    .popup{
+      position:fixed;inset:0;
+      background:rgba(0,0,0,0.55);
+      display:flex;align-items:center;justify-content:center;
+      opacity:0;visibility:hidden;
+      transition:opacity .4s ease, visibility .4s ease;
+      z-index:9999;
+    }
+    .popup.active{opacity:1;visibility:visible;}
+    .popup-card{
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(12px);
+      border-radius:20px;
+      padding:30px;width:90%;max-width:420px;
+      text-align:center;
+      box-shadow:0 0 40px rgba(247,198,231,0.4);
+      animation:zoomIn .4s ease;
+    }
+    @keyframes zoomIn{
+      from{transform:scale(0.8);opacity:0;}
+      to{transform:scale(1);opacity:1;}
+    }
+    .popup-card h2{color:var(--pink);margin-bottom:10px;}
+    .popup-card p{margin-bottom:10px;line-height:1.5;}
+    .popup-card .verse{font-style:italic;color:#ffd6f5;}
+    .close-btn{
+      margin-top:15px;background:transparent;
+      border:1px solid rgba(255,255,255,0.4);
+      color:#fff;padding:6px 14px;border-radius:8px;cursor:pointer;
+    }
+
+    /* floating quotes */
+    #floatingQuote{
+      position:fixed;
+      bottom:20px;right:20px;
+      background:rgba(255,255,255,0.1);
+      padding:12px 18px;border-radius:14px;
+      color:#ffd6f5;font-size:14px;
+      backdrop-filter:blur(8px);
+      animation:fadeQuote 3s ease-in-out infinite alternate;
+    }
+    @keyframes fadeQuote{
+      0%{opacity:0; transform:translateY(10px);}
+      50%{opacity:1; transform:translateY(0);}
+      100%{opacity:0; transform:translateY(-10px);}
+    }
+
+    /* cursor heart */
+    .cursor-heart{
+      position:fixed;color:#f7c6e7;
+      font-size:12px;pointer-events:none;
+      animation:cursorPop 1s ease-out forwards;
+    }
+    @keyframes cursorPop{
+      from{transform:scale(1);opacity:1;}
+      to{transform:scale(3);opacity:0;}
+    }
+
+    /* heart rain */
+    .heart{position:fixed;top:-10px;color:rgba(247,198,231,0.8);font-size:16px;animation:fall 5s linear forwards;}
+    @keyframes fall{to{transform:translateY(110vh);opacity:0;}}
+  </style>
+</head>
+<body>
+  <canvas id="shards"></canvas>
+
+  <div class="container">
+    <header>
+      <h1 id="titleText">Happy Monthversary 💜</h1>
+      <p id="subtitleText">A glimpse of our little adventures.</p>
+      <button class="btn" id="openCard">Open Card 💌</button>
+    </header>
+
+    <!-- Unique Gallery 6 boxes portrait -->
+    <div class="gallery6" id="gallery6">
+      <div><img src="photo1.jpg" alt=""></div>
+      <div><img src="photo10.jpg" alt=""></div>
+      <div><img src="photo6.jpg" alt=""></div>
+      <div><img src="photo4.jpg" alt=""></div>
+      <div><img src="photo5.jpg" alt=""></div>
+      <div><img src="photo3.jpg" alt=""></div>
+    </div>
+
+    <!-- Timeline Events -->
+    <div class="timeline" id="timeline">
+      <div class="event">
+        <h3>💒 Church Service Together</h3>
+        <p>Pertama kali pelayanan bareng di gereja. Seru banget bisa melayani bersama ❤️</p>
+        <img src="photo7.JPG">
+      </div>
+      <div class="event">
+        <h3>🏃‍♂️ Morning Jog</h3>
+        <p>Joging santai bareng, sambil ngobrol dan ketawa 😄</p>
+        <img src="photo8.jpg">
+      </div>
+      <div class="event">
+        <h3>🍽️ Dinner Date</h3>
+        <p>Makan bareng sambil ngobrol panjang tentang impian kita ✨</p>
+        <img src="photo12.jpg">
+      </div>
+      <div class="event">
+        <h3>📸 Bagi-bagi Makanan</h3>
+        <p>Keliling Kota – Berbagi Senyum 💜</p>
+        <img src="photo14.jpg">
+      </div>
+    </div>
+
+    <footer>© 2025 — Made only for my favorite person 💜</footer>
+  </div>
+
+  <!-- popup -->
+  <div class="popup" id="popup">
+    <div class="popup-card">
+      <h2>For You 🦋</h2>
+      <p>“Thank you for showing me that love can be gentle, warm, and steady. Just like us. I love you, always.”</p>
+      <p class="verse">"Kasih itu sabar; kasih itu murah hati..."<br>1 Korintus 13:4 ✝️</p>
+      <button class="close-btn" id="closeCard">Close 💜</button>
+    </div>
+  </div>
+
+  <!-- floating quotes -->
+  <div id="floatingQuote"></div>
+
+  <!-- audio -->
+  <audio id="bgm" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="clickSound">
+    <source src="click.mp3" type="audio/mpeg">
+  </audio>
+  <button class="btn" id="toggleMusic" style="position:fixed;top:500px;left:20px;z-index:1000;display: none;">Play Music 🎶</button>
+
+  <!-- confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+/* --- AUTO MONTHVERSARY --- */
+const startDate = new Date("2024-10-27");
+const now = new Date();
+const months = (now.getFullYear()-startDate.getFullYear())*12 + (now.getMonth()-startDate.getMonth());
+document.getElementById("titleText").textContent = `Happy 5 th Monthversary 💜`;
+document.getElementById("subtitleText").textContent = `A glimpse of our little adventures from these past 5 months.`;
+
+/* --- POPUP --- */
+const popup=document.getElementById('popup');
+document.getElementById('openCard').addEventListener('click',()=>{
+  popup.classList.add('active');
+  confetti({particleCount:120,spread:70,colors:['#ffb7df','#d88bff','#fff']});
+});
+document.getElementById('closeCard').addEventListener('click',()=>popup.classList.remove('active'));
+
+/* --- MUSIC --- */
+const bgm=document.getElementById('bgm');
+const btn=document.getElementById('toggleMusic');
+btn.addEventListener('click',async()=>{
+  try{
+    if(bgm.paused){await bgm.play();btn.textContent="Pause Music ⏸️";}
+    else{bgm.pause();btn.textContent="Play Music 🎶";}
+  }catch{}
+});
+
+/* --- CLICK SOUND --- */
+const clickSound=document.getElementById('clickSound');
+document.querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click',()=>{clickSound.currentTime=0;clickSound.play();});
+});
+
+/* --- HEART RAIN --- */
+function createHeart(){
+  const h=document.createElement('div');
+  h.className='heart';
+  h.style.left=Math.random()*100+'vw';
+  h.style.fontSize=(12+Math.random()*12)+'px';
+  h.textContent='💜';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),5000);
+}
+setInterval(createHeart,600);
+
+/* --- CURSOR HEART --- */
+document.addEventListener('mousemove',e=>{
+  const h=document.createElement('div');
+  h.className='cursor-heart';
+  h.style.left=e.pageX+'px';
+  h.style.top=e.pageY+'px';
+  h.textContent='💖';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),1000);
+});
+
+/* --- FLOATING QUOTES --- */
+const quotes=[
+  "Love is not about how many days, weeks, or months you’ve been together, it’s all about how much you love each other every single day.",
+  "Two hearts in love need no words.",
+  "A great relationship is about appreciating similarities and respecting differences.",
+  "Grow old with me, the best is yet to be.",
+  "Together is a beautiful place to be."
+];
+let qi=0;
+const quoteBox=document.getElementById('floatingQuote');
+function changeQuote(){quoteBox.textContent=quotes[qi];qi=(qi+1)%quotes.length;}
+changeQuote();
+setInterval(changeQuote,10000);
+
+/* --- FADE IN GALLERY & EVENTS --- */
+const galleryItems=document.querySelectorAll('.gallery6 div');
+galleryItems.forEach((item,i)=>{
+  setTimeout(()=>item.classList.add('visible'),i*200);
+});
+
+const events=document.querySelectorAll('.event');
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+},{threshold:0.2});
+events.forEach(ev=>observer.observe(ev));
+
+/* --- SHARDS EFFECT ON LOAD --- */
+const canvas = document.getElementById('shards');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+class Shard {
+  constructor(){
+    this.x = canvas.width/2;
+    this.y = canvas.height/2;
+    this.size = 5 + Math.random()*12;
+    this.vx = (Math.random()-0.5)*8;
+    this.vy = (Math.random()-0.5)*8;
+    this.angle = Math.random()*360;
+    this.spin = (Math.random()-0.5)*0.2;
+    this.color = `rgba(${199+Math.random()*56},${86+Math.random()*140},${200+Math.random()*55},${0.8})`;
+  }
+  draw(){
+    ctx.save();
+    ctx.translate(this.x,this.y);
+    ctx.rotate(this.angle);
+    ctx.fillStyle = this.color;
+    ctx.fillRect(-this.size/2,-this.size/2,this.size,this.size);
+    ctx.restore();
+  }
+  update(){
+    this.x += this.vx;
+    this.y += this.vy;
+    this.angle += this.spin;
+    this.size *= 0.96;
+  }
+}
+
+let shards=[];
+for(let i=0;i<150;i++) shards.push(new Shard());
+
+function animateShards(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let alive = false;
+  shards.forEach(s=>{
+    if(s.size>0.5){s.update();s.draw(); alive=true;}
+  });
+  if(alive) requestAnimationFrame(animateShards);
+}
+animateShards();
+
+setTimeout(()=>{
+  document.querySelector('.container').style.opacity=1;
+  canvas.style.display='none';
+},1500);
+
+</script>
+</body>
+</html>
